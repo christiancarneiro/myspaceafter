@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="myspaceafterparty — a rave collective. afters, warehouse nights, and the people who keep the party going.">
+<title>myspaceafterparty ★ collective</title>
+<style>
+  :root{
+    --face:#c0c0c0;
+    --face-lite:#dfdfdf;
+    --hi:#ffffff;
+    --sh:#808080;
+    --dk:#000000;
+    --title1:#000080;
+    --title2:#1084d0;
+    --pink:#f48cc2;
+    --pink-lo:#fbe1f0;
+    --ink:#000000;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    font-family:"Tahoma","MS Sans Serif",Geneva,sans-serif;
+    font-size:13px; color:var(--ink);
+    background:
+      radial-gradient(120px 60px at 18% 22%, rgba(255,255,255,.55), transparent 70%),
+      radial-gradient(160px 70px at 70% 16%, rgba(255,255,255,.45), transparent 70%),
+      radial-gradient(90px 45px at 45% 30%, rgba(255,255,255,.4), transparent 70%),
+      linear-gradient(to bottom,#6f9fc4 0%,#88aecf 32%,#aac4dc 50%,#bcc9a8 54%,#8aa472 60%,#749160 78%,#647e54 100%);
+    background-attachment:fixed; overflow:hidden;
+    -webkit-user-select:none; user-select:none;
+  }
+
+  /* desktop icons */
+  #desktop{position:fixed; inset:0 0 32px 0; z-index:1;}
+  .icons{position:absolute; top:18px; left:14px; display:flex; flex-direction:column; gap:18px;}
+  .icon{width:84px; text-align:center; cursor:pointer; color:#fff; font-size:12px; line-height:1.25; text-shadow:1px 1px 1px #000,0 0 2px #000; padding:4px 2px; border-radius:2px;}
+  .icon:focus{outline:1px dotted #fff; outline-offset:-2px;}
+  .icon:hover .glyph{filter:brightness(1.08);}
+  .icon .glyph{width:42px; height:42px; margin:0 auto 5px; display:flex; align-items:center; justify-content:center;}
+  .icon .glyph svg{width:38px; height:38px;}
+
+  /* windows */
+  .window{position:absolute; z-index:10; width:min(440px,92vw);
+    background:var(--face); border:2px solid; border-color:var(--hi) var(--dk) var(--dk) var(--hi);
+    box-shadow:1px 1px 0 var(--sh); padding:3px; display:none;}
+  .window.open{display:block;}
+  .titlebar{display:flex; align-items:center; gap:5px; background:linear-gradient(90deg,var(--title1),var(--title2)); color:#fff; padding:3px 3px 3px 5px; cursor:grab; height:24px;}
+  .titlebar:active{cursor:grabbing;}
+  .titlebar .t-icon{width:16px; height:16px; flex:0 0 16px;}
+  .titlebar .t-icon svg{width:16px; height:16px;}
+  .titlebar .t-text{flex:1; font-weight:bold; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .t-btn{width:18px; height:16px; font-size:11px; line-height:1; background:var(--face); color:#000; cursor:pointer;
+    border:1px solid; border-color:var(--hi) var(--dk) var(--dk) var(--hi); display:flex; align-items:center; justify-content:center; font-weight:bold; padding:0;}
+  .t-btn:active{border-color:var(--dk) var(--hi) var(--hi) var(--dk);}
+  .menubar{display:flex; gap:2px; padding:2px 4px; font-size:12px; border-bottom:1px solid var(--sh);}
+  .menubar span{padding:2px 7px;}
+  .menubar span u{text-decoration:underline;}
+  .menubar span:hover{background:var(--title1); color:#fff;}
+  .window-body{background:#fff; margin:3px; border:2px solid; border-color:var(--sh) var(--hi) var(--hi) var(--sh); padding:14px 16px 16px; max-height:62vh; overflow-y:auto;}
+  .window.plain .window-body{background:var(--face); border:none; margin:0; padding:14px 16px 16px;}
+
+  h2{font-size:15px; margin:0 0 10px; color:var(--title1); font-weight:bold;}
+  h2 .star{color:var(--pink);}
+  p{line-height:1.55; font-size:13px; margin:0 0 10px; color:#111;}
+  a.inline{color:#0000cc;}
+  .muted{font-size:12px; color:#666;}
+
+  /* welcome */
+  #win-welcome{width:min(400px,92vw);}
+  .welcome-logo{font-family:"Arial Black","Impact",sans-serif; font-size:clamp(26px,8vw,40px); line-height:.98; letter-spacing:-1px; text-align:center; margin:10px 0 2px; color:var(--pink); text-transform:lowercase; text-shadow:2px 2px 0 #fff,3px 3px 0 var(--title1);}
+  .welcome-tag{text-align:center; color:var(--title1); letter-spacing:5px; text-transform:uppercase; font-size:12px; font-weight:bold; margin:0 0 14px;}
+  .blink{color:var(--pink); animation:blink 1.1s steps(2,start) infinite;}
+  @keyframes blink{to{visibility:hidden;}}
+  .welcome-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px;}
+  .welcome-grid .icon{width:auto; color:#000; text-shadow:none; border:1px solid; border-color:var(--hi) var(--sh) var(--sh) var(--hi); background:var(--face); padding:10px 4px;}
+  .welcome-grid .icon:active{border-color:var(--sh) var(--hi) var(--hi) var(--sh);}
+
+  /* tabs */
+  .tabs{display:flex; gap:3px; margin-bottom:0; position:relative; z-index:2;}
+  .tab{padding:5px 14px; background:var(--face); border:2px solid; border-color:var(--hi) var(--dk) var(--dk) var(--hi); border-bottom:none; cursor:pointer; font-size:12px;}
+  .tab.active{background:#fff; font-weight:bold; padding-bottom:7px;}
+
+  /* events list */
+  .event{display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:10px 4px; border-bottom:1px dotted #aaa; cursor:pointer;}
+  .event:last-child{border-bottom:none;}
+  .event:hover{background:var(--pink-lo);}
+  .date{flex:0 0 auto; text-align:center; min-width:52px; background:var(--pink); color:#fff; padding:6px 8px; border:1px solid #000;}
+  .date .d{font-size:20px; font-weight:bold; line-height:1;}
+  .date .m{font-size:10px; text-transform:uppercase; letter-spacing:1px;}
+  .event-info{flex:1; min-width:150px;}
+  .event-info .name{font-weight:bold; color:#000; font-size:14px;}
+  .event-info .meta{font-size:12px; color:#444;}
+  .badge{font-size:10px; text-transform:uppercase; letter-spacing:.5px; padding:2px 7px; font-weight:bold; background:var(--pink-lo); color:#a10070; border:1px solid var(--pink); white-space:nowrap;}
+  .badge.tba{background:var(--face); color:#555; border:1px solid var(--sh);}
+  .badge.past{background:#e6e6e6; color:#555; border:1px solid var(--sh);}
+
+  /* 98 form controls */
+  input[type=text],input[type=password],textarea,select{font-family:Tahoma,sans-serif; font-size:13px; padding:4px 5px; border:2px solid; border-color:var(--sh) var(--hi) var(--hi) var(--sh); background:#fff; width:100%;}
+  textarea{resize:vertical; min-height:48px;}
+  label.fld{display:block; margin:8px 0 3px; font-size:12px; font-weight:bold; color:#222;}
+  .btn98{display:inline-block; text-align:center; text-decoration:none; padding:6px 14px; font-weight:bold; color:#000; font-size:13px; background:var(--face); border:2px solid; border-color:var(--hi) var(--dk) var(--dk) var(--hi); cursor:pointer;}
+  .btn98:active{border-color:var(--dk) var(--hi) var(--hi) var(--dk);}
+  .btn98.pink{color:var(--pink);}
+  .row{display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end;}
+  .row > div{flex:1; min-width:80px;}
+
+  /* links template */
+  .links{display:flex; flex-wrap:wrap; gap:8px; margin-top:6px;}
+  .links a{flex:1 1 110px; text-align:center; text-decoration:none; padding:8px; font-weight:bold; color:#000; font-size:13px; background:var(--face); border:2px solid; border-color:var(--hi) var(--dk) var(--dk) var(--hi);}
+  .links a:active{border-color:var(--dk) var(--hi) var(--hi) var(--dk);}
+  .links a:hover{color:var(--pink);}
+
+  /* gallery */
+  .gallery{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:8px 0;}
+  .thumb{position:relative;}
+  .thumb img{width:100%; height:74px; object-fit:cover; border:1px solid #000; cursor:pointer; display:block;}
+  .thumb .del{position:absolute; top:2px; right:2px; width:16px; height:16px; line-height:1; font-size:11px; font-weight:bold; background:var(--pink); color:#fff; border:1px solid #000; cursor:pointer; display:flex; align-items:center; justify-content:center;}
+  .empty-note{font-size:12px; color:#888; padding:10px; text-align:center; border:1px dashed #bbb;}
+
+  /* comments */
+  .comment{border-bottom:1px dotted #ccc; padding:7px 0;}
+  .comment .who{font-weight:bold; color:var(--title1); font-size:12px;}
+  .comment .when{color:#999; font-size:11px; font-weight:normal;}
+  .comment .body{font-size:13px; margin-top:2px; white-space:pre-wrap;}
+  .comment .cdel{float:right; color:var(--pink); cursor:pointer; font-size:11px; font-weight:bold;}
+
+  .section-h{font-size:13px; font-weight:bold; color:var(--title1); margin:14px 0 6px; border-bottom:2px solid var(--title1); padding-bottom:3px;}
+  .admin-box{background:var(--pink-lo); border:1px solid var(--pink); padding:8px 10px; margin:10px 0; font-size:12px;}
+  .admin-only{display:none;}
+  body.is-admin .admin-only{display:block;}
+  body.is-admin .admin-only-inline{display:inline-block;}
+  .admin-only-inline{display:none;}
+
+  /* photo viewer */
+  #win-photo{width:auto; max-width:90vw;}
+  #win-photo img{display:block; max-width:86vw; max-height:64vh;}
+
+  /* taskbar */
+  #taskbar{position:fixed; left:0; right:0; bottom:0; z-index:9999; height:32px; display:flex; align-items:center; gap:5px; padding:2px 4px; background:var(--face); border-top:1px solid var(--hi);}
+  #start{display:flex; align-items:center; gap:6px; font-weight:bold; font-size:14px; font-style:italic; color:#000; padding:3px 12px 3px 8px; cursor:pointer; height:24px; background:var(--face); border:2px solid; border-color:var(--hi) var(--dk) var(--dk) var(--hi);}
+  #start.on,#start:active{border-color:var(--dk) var(--hi) var(--hi) var(--dk);}
+  #start .s-icon{font-style:normal;}
+  .sep{width:2px; height:22px; border-left:1px solid var(--sh); border-right:1px solid var(--hi);}
+  .task-items{flex:1; display:flex; gap:4px; overflow:hidden;}
+  .task-item{max-width:150px; padding:4px 10px; cursor:pointer; height:24px; font-size:12px; color:#000; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; background:var(--face); border:1px solid; border-color:var(--hi) var(--sh) var(--sh) var(--hi); display:flex; align-items:center;}
+  .task-item.active{border-color:var(--sh) var(--hi) var(--hi) var(--sh); background:var(--face-lite);}
+  #tray{display:flex; align-items:center; gap:8px; padding:4px 10px; height:24px; border:1px solid; border-color:var(--sh) var(--hi) var(--hi) var(--sh);}
+  #admin-dot{display:none; width:9px; height:9px; border-radius:50%; background:var(--pink); border:1px solid #000;}
+  body.is-admin #admin-dot{display:inline-block;}
+  #clock{font-size:12px; color:#000;}
+
+  /* start menu */
+  #startmenu{position:fixed; left:4px; bottom:34px; z-index:10000; width:210px; background:var(--face); border:2px solid; border-color:var(--hi) var(--dk) var(--dk) var(--hi); box-shadow:2px 2px 0 var(--sh); display:none; padding:3px;}
+  #startmenu.open{display:flex;}
+  #startmenu .sm-side{width:26px; flex:0 0 26px; background:linear-gradient(180deg,var(--title2),var(--title1)); writing-mode:vertical-rl; transform:rotate(180deg); color:#fff; font-weight:bold; font-size:14px; letter-spacing:2px; text-align:center; padding:8px 0;}
+  #startmenu .sm-list{flex:1;}
+  #startmenu .sm-item{display:flex; align-items:center; gap:9px; padding:7px 12px; cursor:pointer; font-size:13px; color:#000;}
+  #startmenu .sm-item svg{width:20px; height:20px; flex:0 0 20px;}
+  #startmenu .sm-item:hover{background:var(--title1); color:#fff;}
+  #startmenu .sm-sep{height:0; border-top:1px solid var(--sh); border-bottom:1px solid var(--hi); margin:3px 4px;}
+
+  @media (max-width:768px){
+    .icons{top:10px; left:8px; gap:14px;}
+    .icon{width:74px; font-size:11px;}
+    .gallery{grid-template-columns:repeat(2,1fr);}
+    .window{width:94vw !important; max-width:94vw;}
+    .window-body{max-height:68vh;}
+    #win-photo{width:auto !important;}
+    #win-photo img{max-width:92vw; max-height:60vh;}
+    .task-items{overflow-x:auto;}
+    .task-item{max-width:120px;}
+    #start{font-size:13px; padding:3px 10px 3px 6px;}
+    #tray{padding:4px 7px; gap:5px;}
+  }
+</style>
+</head>
+<body>
+
+  <!-- SVG icon defs -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <g id="i-events">
+      <rect x="2" y="4" width="28" height="26" fill="#fff" stroke="#000" stroke-width="2"/>
+      <rect x="2" y="4" width="28" height="8" fill="#f48cc2" stroke="#000" stroke-width="2"/>
+      <rect x="8" y="1" width="3" height="6" fill="#444"/><rect x="21" y="1" width="3" height="6" fill="#444"/>
+      <rect x="6" y="15" width="4" height="4" fill="#000080"/><rect x="14" y="15" width="4" height="4" fill="#000080"/><rect x="22" y="15" width="4" height="4" fill="#000080"/>
+      <rect x="6" y="22" width="4" height="4" fill="#000080"/><rect x="14" y="22" width="4" height="4" fill="#f48cc2"/><rect x="22" y="22" width="4" height="4" fill="#000080"/>
+    </g>
+    <g id="i-about">
+      <rect x="2" y="6" width="28" height="20" fill="#fff" stroke="#000" stroke-width="2"/>
+      <circle cx="11" cy="14" r="4" fill="#f48cc2" stroke="#000" stroke-width="1.5"/>
+      <path d="M5 24 c0-4 12-4 12 0z" fill="#f48cc2" stroke="#000" stroke-width="1.5"/>
+      <rect x="19" y="11" width="9" height="2.5" fill="#000080"/><rect x="19" y="16" width="9" height="2.5" fill="#000080"/><rect x="19" y="21" width="6" height="2.5" fill="#888"/>
+      <polygon points="24,1 25.5,5 29,5 26,7.5 27,11 24,8.5 21,11 22,7.5 19,5 22.5,5" fill="#ffd400" stroke="#000" stroke-width=".8"/>
+    </g>
+    <g id="i-music">
+      <circle cx="16" cy="16" r="14" fill="#d0d0d0" stroke="#000" stroke-width="2"/>
+      <circle cx="16" cy="16" r="14" fill="url(#cd)"/>
+      <circle cx="16" cy="16" r="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
+      <circle cx="16" cy="16" r="1.4" fill="#888"/>
+    </g>
+    <radialGradient id="cd" cx="40%" cy="35%">
+      <stop offset="0%" stop-color="#ffffff"/><stop offset="35%" stop-color="#ff8fd4"/><stop offset="60%" stop-color="#9fd0ff"/><stop offset="85%" stop-color="#c9a8ff"/><stop offset="100%" stop-color="#8a8a8a"/>
+    </radialGradient>
+    <g id="i-contact">
+      <rect x="2" y="7" width="28" height="19" fill="#fff" stroke="#000" stroke-width="2"/>
+      <path d="M2 7 L16 18 L30 7" fill="#ffd3ee"/>
+      <rect x="2" y="7" width="28" height="19" fill="none" stroke="#000" stroke-width="2"/>
+      <polyline points="3,8 16,18 29,8" fill="none" stroke="#f48cc2" stroke-width="1.5"/>
+    </g>
+    <g id="i-home">
+      <polygon points="16,3 30,16 25,16 25,29 7,29 7,16 2,16" fill="#f48cc2" stroke="#000" stroke-width="2"/>
+      <rect x="13" y="20" width="6" height="9" fill="#000080"/>
+    </g>
+    <g id="i-key">
+      <circle cx="11" cy="11" r="7" fill="none" stroke="#000" stroke-width="3"/>
+      <circle cx="11" cy="11" r="2.5" fill="#f48cc2"/>
+      <rect x="14" y="14" width="14" height="3.5" fill="#000" transform="rotate(45 14 14)"/>
+      <rect x="22" y="20" width="5" height="3" fill="#000"/>
+    </g>
+  </defs></svg>
+
+  <div id="desktop">
+    <div class="icons">
+      <div class="icon" tabindex="0" data-open="win-events"><div class="glyph"><svg viewBox="0 0 32 32"><use href="#i-events"/></svg></div>events</div>
+      <div class="icon" tabindex="0" data-open="win-about"><div class="glyph"><svg viewBox="0 0 32 32"><use href="#i-about"/></svg></div>about us</div>
+      <div class="icon" tabindex="0" data-open="win-follow"><div class="glyph"><svg viewBox="0 0 32 32"><use href="#i-music"/></svg></div>music</div>
+      <div class="icon" tabindex="0" data-open="win-contact"><div class="glyph"><svg viewBox="0 0 32 32"><use href="#i-contact"/></svg></div>contact us</div>
+    </div>
+
+    <!-- WELCOME -->
+    <div class="window plain open" id="win-welcome" style="top:12%; left:50%; transform:translateX(-50%);">
+      <div class="titlebar"><span class="t-icon"><svg viewBox="0 0 32 32"><use href="#i-home"/></svg></span><span class="t-text">myspaceafterparty</span><span><button class="t-btn" data-close="win-welcome">×</button></span></div>
+      <div class="window-body">
+        <div class="welcome-logo">myspace<br>afterparty</div>
+        <p class="welcome-tag">collective <span class="blink">★</span></p>
+        <p style="text-align:center;">welcome 2 the afters. pick an icon 2 explore ↓</p>
+        <div class="welcome-grid">
+          <div class="icon" tabindex="0" data-open="win-events"><div class="glyph"><svg viewBox="0 0 32 32"><use href="#i-events"/></svg></div>events</div>
+          <div class="icon" tabindex="0" data-open="win-about"><div class="glyph"><svg viewBox="0 0 32 32"><use href="#i-about"/></svg></div>about us</div>
+          <div class="icon" tabindex="0" data-open="win-follow"><div class="glyph"><svg viewBox="0 0 32 32"><use href="#i-music"/></svg></div>music</div>
+          <div class="icon" tabindex="0" data-open="win-contact"><div class="glyph"><svg viewBox="0 0 32 32"><use href="#i-contact"/></svg></div>contact us</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EVENTS -->
+    <div class="window" id="win-events" style="top:14%; left:24%; width:min(470px,94vw);">
+      <div class="titlebar"><span class="t-icon"><svg viewBox="0 0 32 32"><use href="#i-events"/></svg></span><span class="t-text">events</span><span><button class="t-btn" data-close="win-events">×</button></span></div>
+      <div class="menubar"><span><u>F</u>ile</span><span><u>E</u>dit</span><span><u>V</u>iew</span><span><u>H</u>elp</span></div>
+      <div class="window-body">
+        <div class="tabs">
+          <div class="tab active" data-tab="upcoming">★ new</div>
+          <div class="tab" data-tab="past">past</div>
+        </div>
+        <div id="events-list" style="border:2px solid; border-color:var(--sh) var(--hi) var(--hi) var(--sh); padding:4px 8px; margin-top:-2px;"></div>
+
+        <div class="admin-only">
+          <div class="section-h">＋ add event (admin)</div>
+          <div class="admin-box">
+            <div class="row">
+              <div style="flex:2"><label class="fld">title</label><input type="text" id="ne-title" placeholder="Afterparty Vol. 002 — ..."></div>
+            </div>
+            <label class="fld">details / meta line</label><input type="text" id="ne-meta" placeholder="location TBA · members first">
+            <div class="row">
+              <div><label class="fld">day</label><input type="text" id="ne-d" placeholder="14"></div>
+              <div><label class="fld">month</label><input type="text" id="ne-m" placeholder="SEP"></div>
+              <div><label class="fld">list</label>
+                <select id="ne-status"><option value="upcoming">new / upcoming</option><option value="past">past</option></select>
+              </div>
+            </div>
+            <div style="margin-top:10px;"><button class="btn98 pink" id="ne-add">＋ add event</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EVENT DETAIL (reused) -->
+    <div class="window" id="win-event" style="top:16%; left:30%; width:min(480px,94vw);">
+      <div class="titlebar"><span class="t-icon"><svg viewBox="0 0 32 32"><use href="#i-events"/></svg></span><span class="t-text">event</span><span><button class="t-btn" data-close="win-event">×</button></span></div>
+      <div class="window-body" id="event-body"></div>
+    </div>
+
+    <!-- PHOTO VIEWER (reused) -->
+    <div class="window" id="win-photo" style="top:14%; left:30%;">
+      <div class="titlebar"><span class="t-icon"><svg viewBox="0 0 32 32"><use href="#i-music"/></svg></span><span class="t-text">photo</span><span><button class="t-btn" data-close="win-photo">×</button></span></div>
+      <div class="window-body" style="padding:6px;"><img id="photo-img" alt="event photo"></div>
+    </div>
+
+    <!-- ABOUT -->
+    <div class="window" id="win-about" style="top:24%; left:30%;">
+      <div class="titlebar"><span class="t-icon"><svg viewBox="0 0 32 32"><use href="#i-about"/></svg></span><span class="t-text">about us</span><span><button class="t-btn" data-close="win-about">×</button></span></div>
+      <div class="window-body">
+        <h2><span class="star">★</span> who we r</h2>
+        <p>idk</p>
+      </div>
+    </div>
+
+    <!-- MUSIC (template / empty) -->
+    <div class="window" id="win-follow" style="top:30%; left:34%;">
+      <div class="titlebar"><span class="t-icon"><svg viewBox="0 0 32 32"><use href="#i-music"/></svg></span><span class="t-text">music</span><span><button class="t-btn" data-close="win-follow">×</button></span></div>
+      <div class="window-body">
+        <h2><span class="star">★</span> music</h2>
+        <p class="empty-note">nothing here yet</p>
+      </div>
+    </div>
+
+    <!-- CONTACT (template / empty links) -->
+    <div class="window" id="win-contact" style="top:36%; left:38%;">
+      <div class="titlebar"><span class="t-icon"><svg viewBox="0 0 32 32"><use href="#i-contact"/></svg></span><span class="t-text">contact us</span><span><button class="t-btn" data-close="win-contact">×</button></span></div>
+      <div class="window-body">
+        <h2><span class="star">★</span> contact us</h2>
+        <p>contact us here</p>
+        <div class="links">
+          <a href="#">email</a>
+          <a href="#">instagram</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN LOGIN -->
+    <div class="window plain" id="win-login" style="top:22%; left:36%; width:min(320px,92vw);">
+      <div class="titlebar"><span class="t-icon"><svg viewBox="0 0 32 32"><use href="#i-key"/></svg></span><span class="t-text">admin login</span><span><button class="t-btn" data-close="win-login">×</button></span></div>
+      <div class="window-body">
+        <p style="margin:0 0 4px;">sign in to manage events &amp; photos.</p>
+        <label class="fld">username</label><input type="text" id="lg-user" autocomplete="username">
+        <label class="fld">password</label><input type="password" id="lg-pass" autocomplete="current-password">
+        <div id="lg-msg" style="color:#c00; font-size:12px; min-height:16px; margin-top:6px;"></div>
+        <div style="margin-top:6px;"><button class="btn98 pink" id="lg-go">log in</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- START MENU -->
+  <div id="startmenu">
+    <div class="sm-side">myspaceafterparty</div>
+    <div class="sm-list">
+      <div class="sm-item" data-open="win-events"><svg viewBox="0 0 32 32"><use href="#i-events"/></svg> events</div>
+      <div class="sm-item" data-open="win-about"><svg viewBox="0 0 32 32"><use href="#i-about"/></svg> about us</div>
+      <div class="sm-item" data-open="win-follow"><svg viewBox="0 0 32 32"><use href="#i-music"/></svg> music</div>
+      <div class="sm-item" data-open="win-contact"><svg viewBox="0 0 32 32"><use href="#i-contact"/></svg> contact us</div>
+      <div class="sm-sep"></div>
+      <div class="sm-item" data-open="win-welcome"><svg viewBox="0 0 32 32"><use href="#i-home"/></svg> home</div>
+      <div class="sm-item" id="sm-auth"><svg viewBox="0 0 32 32"><use href="#i-key"/></svg> <span id="sm-auth-label">admin login</span></div>
+    </div>
+  </div>
+
+  <!-- TASKBAR -->
+  <div id="taskbar">
+    <div id="start"><span class="s-icon"><svg width="18" height="18" viewBox="0 0 32 32"><use href="#i-home"/></svg></span> Start</div>
+    <div class="sep"></div>
+    <div class="task-items" id="taskItems"></div>
+    <div id="tray"><span id="admin-dot" title="admin mode"></span><span id="clock">--:--</span></div>
+  </div>
+
+<script>
+(function(){
+  /* ---------------- data ---------------- */
+  var ADMIN_USER='myspace', ADMIN_PASS='myspaceafter123';
+  var LS_KEY='msap_events_v1';
+  var SS_KEY='msap_admin';
+
+  var DEFAULT_EVENTS=[
+    {id:'e1', title:'myspace x nex u', meta:'afters', d:'31', m:'JUL', status:'upcoming', photos:[], comments:[]},
+    {id:'e2', title:'afterparty', meta:'tba', d:'??', m:'soon', status:'upcoming', photos:[], comments:[]}
+  ];
+
+  var events=load();
+  function load(){
+    try{ var raw=localStorage.getItem(LS_KEY); if(raw) return JSON.parse(raw); }catch(e){}
+    return JSON.parse(JSON.stringify(DEFAULT_EVENTS));
+  }
+  function save(){
+    try{ localStorage.setItem(LS_KEY, JSON.stringify(events)); }
+    catch(e){ alert('Storage full — photos are stored in your browser and hit the size limit. Remove some photos and try again.'); }
+  }
+  function uid(){ return 'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5); }
+  function isAdmin(){ return sessionStorage.getItem(SS_KEY)==='1'; }
+
+  /* ---------------- window manager ---------------- */
+  var z=20, taskItems=document.getElementById('taskItems'), openTasks={};
+  function titleOf(id){ var w=document.getElementById(id); return w?w.querySelector('.t-text').textContent:id; }
+  function focusWin(w){
+    z++; w.style.zIndex=z;
+    Object.keys(openTasks).forEach(function(k){ openTasks[k].classList.remove('active'); });
+    if(openTasks[w.id]) openTasks[w.id].classList.add('active');
+  }
+  function isMobile(){ return window.innerWidth<=768; }
+  function placeMobile(w){
+    if(!isMobile()) return;
+    w.style.transform='none';
+    var ww=w.offsetWidth || Math.round(window.innerWidth*0.94);
+    w.style.left=Math.max(4,Math.round((window.innerWidth-ww)/2))+'px';
+    w.style.top='10px';
+  }
+  function openWin(id){
+    var w=document.getElementById(id); if(!w) return;
+    w.classList.add('open');
+    if(!openTasks[id]){
+      var t=document.createElement('div'); t.className='task-item'; t.textContent=titleOf(id);
+      t.addEventListener('click', function(){ openWin(id); });
+      taskItems.appendChild(t); openTasks[id]=t;
+    } else { openTasks[id].textContent=titleOf(id); }
+    placeMobile(w);
+    focusWin(w); closeStart();
+  }
+  var _rt;
+  window.addEventListener('resize', function(){
+    clearTimeout(_rt);
+    _rt=setTimeout(function(){
+      if(!isMobile()) return;
+      document.querySelectorAll('.window.open').forEach(placeMobile);
+    },150);
+  });
+  function closeWin(id){
+    var w=document.getElementById(id); if(w) w.classList.remove('open');
+    if(openTasks[id]){ openTasks[id].remove(); delete openTasks[id]; }
+  }
+  window._openWin=openWin;
+
+  document.addEventListener('click', function(e){
+    var o=e.target.closest('[data-open]'); if(o){ openWin(o.getAttribute('data-open')); return; }
+    var c=e.target.closest('[data-close]'); if(c){ closeWin(c.getAttribute('data-close')); return; }
+  });
+  document.addEventListener('keydown', function(e){
+    if((e.key==='Enter'||e.key===' ') && e.target.hasAttribute && e.target.hasAttribute('data-open')){
+      e.preventDefault(); openWin(e.target.getAttribute('data-open'));
+    }
+  });
+  document.querySelectorAll('.window').forEach(function(w){ w.addEventListener('mousedown', function(){ focusWin(w); }); });
+  document.querySelectorAll('.titlebar').forEach(function(bar){
+    var w=bar.parentElement, sx,sy,ox,oy,drag=false;
+    function start(e){
+      if(e.target.closest('.t-btn')) return;
+      drag=true; focusWin(w);
+      var p=e.touches?e.touches[0]:e, r=w.getBoundingClientRect();
+      w.style.left=r.left+'px'; w.style.top=r.top+'px'; w.style.transform='none';
+      sx=p.clientX; sy=p.clientY; ox=r.left; oy=r.top; e.preventDefault();
+    }
+    function move(e){
+      if(!drag) return; var p=e.touches?e.touches[0]:e;
+      var nx=Math.max(0,Math.min(ox+(p.clientX-sx),innerWidth-60));
+      var ny=Math.max(0,Math.min(oy+(p.clientY-sy),innerHeight-70));
+      w.style.left=nx+'px'; w.style.top=ny+'px';
+    }
+    function end(){ drag=false; }
+    bar.addEventListener('mousedown',start); document.addEventListener('mousemove',move); document.addEventListener('mouseup',end);
+    bar.addEventListener('touchstart',start,{passive:false}); document.addEventListener('touchmove',move,{passive:false}); document.addEventListener('touchend',end);
+  });
+  (function(){ var id='win-welcome', t=document.createElement('div'); t.className='task-item active'; t.textContent=titleOf(id); t.addEventListener('click',function(){openWin(id);}); taskItems.appendChild(t); openTasks[id]=t; })();
+
+  /* ---------------- start menu ---------------- */
+  var startBtn=document.getElementById('start'), startMenu=document.getElementById('startmenu');
+  function closeStart(){ startMenu.classList.remove('open'); startBtn.classList.remove('on'); }
+  startBtn.addEventListener('click', function(e){ e.stopPropagation(); startMenu.classList.toggle('open'); startBtn.classList.toggle('on', startMenu.classList.contains('open')); });
+  document.addEventListener('click', function(e){ if(!e.target.closest('#startmenu')&&!e.target.closest('#start')) closeStart(); });
+
+  /* ---------------- auth ---------------- */
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function refreshAuthUI(){
+    document.body.classList.toggle('is-admin', isAdmin());
+    document.getElementById('sm-auth-label').textContent = isAdmin()? 'log out (admin)' : 'admin login';
+  }
+  document.getElementById('sm-auth').addEventListener('click', function(){
+    if(isAdmin()){ sessionStorage.removeItem(SS_KEY); refreshAuthUI(); renderList(currentTab); closeStart(); }
+    else { openWin('win-login'); }
+  });
+  document.getElementById('lg-go').addEventListener('click', doLogin);
+  document.getElementById('lg-pass').addEventListener('keydown', function(e){ if(e.key==='Enter') doLogin(); });
+  function doLogin(){
+    var u=document.getElementById('lg-user').value.trim(), p=document.getElementById('lg-pass').value;
+    if(u===ADMIN_USER && p===ADMIN_PASS){
+      sessionStorage.setItem(SS_KEY,'1'); refreshAuthUI();
+      document.getElementById('lg-msg').textContent=''; document.getElementById('lg-pass').value='';
+      closeWin('win-login'); renderList(currentTab); openWin('win-events');
+    } else {
+      document.getElementById('lg-msg').textContent='wrong username or password.';
+    }
+  }
+
+  /* ---------------- events list ---------------- */
+  var currentTab='upcoming';
+  var listEl=document.getElementById('events-list');
+  document.querySelectorAll('#win-events .tab').forEach(function(tab){
+    tab.addEventListener('click', function(){
+      document.querySelectorAll('#win-events .tab').forEach(function(t){t.classList.remove('active');});
+      tab.classList.add('active'); currentTab=tab.getAttribute('data-tab'); renderList(currentTab);
+    });
+  });
+  function renderList(status){
+    var rows=events.filter(function(e){return e.status===status;});
+    if(!rows.length){ listEl.innerHTML='<div class="empty-note">no '+(status==='past'?'past':'upcoming')+' events yet</div>'; return; }
+    listEl.innerHTML=rows.map(function(e){
+      var badge = status==='past' ? '<span class="badge past">past</span>'
+                : (e.d==='??' ? '<span class="badge tba">date TBA</span>' : '<span class="badge">'+esc(e.m)+' '+esc(e.d)+'</span>');
+      var pc = e.photos.length? ' · '+e.photos.length+' pic'+(e.photos.length>1?'s':'') : '';
+      var cc = e.comments.length? ' · '+e.comments.length+' comment'+(e.comments.length>1?'s':'') : '';
+      return '<div class="event" data-ev="'+e.id+'">'+
+        '<div class="date"><div class="d">'+esc(e.d)+'</div><div class="m">'+esc(e.m)+'</div></div>'+
+        '<div class="event-info"><div class="name">'+esc(e.title)+'</div><div class="meta">'+esc(e.meta)+pc+cc+'</div></div>'+
+        badge+'</div>';
+    }).join('');
+    listEl.querySelectorAll('.event').forEach(function(row){
+      row.addEventListener('click', function(){ openEvent(row.getAttribute('data-ev')); });
+    });
+  }
+
+  /* add event (admin) */
+  document.getElementById('ne-add').addEventListener('click', function(){
+    if(!isAdmin()) return;
+    var title=document.getElementById('ne-title').value.trim();
+    if(!title){ alert('give the event a title'); return; }
+    var ev={ id:uid(), title:title,
+      meta:document.getElementById('ne-meta').value.trim()||'details TBA',
+      d:document.getElementById('ne-d').value.trim()||'??',
+      m:document.getElementById('ne-m').value.trim()||'soon',
+      status:document.getElementById('ne-status').value, photos:[], comments:[] };
+    events.unshift(ev); save();
+    document.getElementById('ne-title').value=''; document.getElementById('ne-meta').value='';
+    document.getElementById('ne-d').value=''; document.getElementById('ne-m').value='';
+    currentTab=ev.status;
+    document.querySelectorAll('#win-events .tab').forEach(function(t){ t.classList.toggle('active', t.getAttribute('data-tab')===currentTab); });
+    renderList(currentTab);
+  });
+
+  /* ---------------- event detail ---------------- */
+  var bodyEl=document.getElementById('event-body');
+  function findEv(id){ return events.filter(function(e){return e.id===id;})[0]; }
+
+  function openEvent(id){
+    renderEvent(id);
+    document.querySelector('#win-event .t-text').textContent=findEv(id).title;
+    openWin('win-event');
+  }
+  function renderEvent(id){
+    var e=findEv(id); if(!e){ bodyEl.innerHTML='event not found'; return; }
+    var when = e.status==='past' ? 'past event' : (e.d==='??'?'date TBA':e.m+' '+e.d);
+    var html='<h2><span class="star">★</span> '+esc(e.title)+'</h2>'+
+      '<p class="muted" style="margin-top:-4px;">'+esc(e.meta)+' &nbsp;·&nbsp; '+when+'</p>';
+
+    /* photos */
+    html+='<div class="section-h">📷 pictures</div>';
+    if(e.photos.length){
+      html+='<div class="gallery">'+e.photos.map(function(src,i){
+        return '<div class="thumb"><img src="'+src+'" data-i="'+i+'" alt="">'+
+          (isAdmin()?'<div class="del" data-delph="'+i+'" title="delete">×</div>':'')+'</div>';
+      }).join('')+'</div>';
+    } else {
+      html+='<div class="empty-note">no pictures yet'+(isAdmin()?' — upload some below':'')+'</div>';
+    }
+    if(isAdmin()){
+      html+='<div class="admin-box"><label class="fld">upload pictures (admin)</label>'+
+        '<input type="file" id="ph-file" accept="image/*" multiple>'+
+        '<div class="muted" style="margin-top:4px;">stored in this browser · large images are auto-shrunk</div></div>';
+    }
+
+    /* comments */
+    html+='<div class="section-h">💬 comments ('+e.comments.length+')</div>';
+    html+='<div id="cmt-list">'+ (e.comments.length? e.comments.map(function(c,i){
+        return '<div class="comment">'+(isAdmin()?'<span class="cdel" data-delc="'+i+'">delete</span>':'')+
+          '<span class="who">'+esc(c.name)+'</span> <span class="when">'+esc(c.when)+'</span>'+
+          '<div class="body">'+esc(c.text)+'</div></div>';
+      }).join('') : '<div class="empty-note">no comments yet — be the first</div>') +'</div>';
+    html+='<label class="fld">leave a comment</label>'+
+      '<input type="text" id="cmt-name" placeholder="name" style="margin-bottom:6px;">'+
+      '<textarea id="cmt-text" placeholder="say something nice..."></textarea>'+
+      '<div style="margin-top:8px;"><button class="btn98 pink" id="cmt-post">post comment</button></div>';
+
+    bodyEl.innerHTML=html;
+    bodyEl.dataset.ev=id;
+
+    bodyEl.querySelectorAll('.thumb img').forEach(function(img){
+      img.addEventListener('click', function(){ document.getElementById('photo-img').src=img.src; openWin('win-photo'); });
+    });
+    if(isAdmin()){
+      var f=document.getElementById('ph-file');
+      if(f) f.addEventListener('change', function(){ handleFiles(id, f.files); });
+      bodyEl.querySelectorAll('[data-delph]').forEach(function(b){
+        b.addEventListener('click', function(){ e.photos.splice(+b.getAttribute('data-delph'),1); save(); renderEvent(id); renderList(currentTab); });
+      });
+      bodyEl.querySelectorAll('[data-delc]').forEach(function(b){
+        b.addEventListener('click', function(){ e.comments.splice(+b.getAttribute('data-delc'),1); save(); renderEvent(id); renderList(currentTab); });
+      });
+    }
+    document.getElementById('cmt-post').addEventListener('click', function(){
+      var name=document.getElementById('cmt-name').value.trim()||'anon';
+      var text=document.getElementById('cmt-text').value.trim();
+      if(!text){ return; }
+      e.comments.push({ name:name, text:text, when:new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'}) });
+      save(); renderEvent(id); renderList(currentTab);
+    });
+  }
+
+  /* shrink + store images */
+  function handleFiles(id, files){
+    var e=findEv(id); if(!e) return;
+    Array.prototype.forEach.call(files, function(file){
+      if(!/^image\//.test(file.type)) return;
+      var reader=new FileReader();
+      reader.onload=function(){
+        var img=new Image();
+        img.onload=function(){
+          var max=900, w=img.width, h=img.height;
+          if(w>max||h>max){ if(w>h){ h=Math.round(h*max/w); w=max; } else { w=Math.round(w*max/h); h=max; } }
+          var c=document.createElement('canvas'); c.width=w; c.height=h;
+          c.getContext('2d').drawImage(img,0,0,w,h);
+          e.photos.push(c.toDataURL('image/jpeg',0.82));
+          save(); renderEvent(id); renderList(currentTab);
+        };
+        img.src=reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  /* ---------------- clock ---------------- */
+  function tick(){ var d=new Date(),h=d.getHours(),m=d.getMinutes(),ap=h>=12?'PM':'AM'; h=h%12||12; document.getElementById('clock').textContent=(h<10?' ':'')+h+':'+(m<10?'0':'')+m+' '+ap; }
+  tick(); setInterval(tick,10000);
+
+  /* ---------------- init ---------------- */
+  refreshAuthUI();
+  renderList('upcoming');
+})();
+</script>
+</body>
+</html>
